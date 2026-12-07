@@ -15,7 +15,10 @@ concurrency:
 jobs:
   verify:
     name: verify (React ${{ matrix.react }})
-    runs-on: ubuntu-latest
+    # macOS, not Linux: the WebKit tests stand in for Safari, and Linux WebKit (WebKitGTK) has a
+    # different media stack, which for example starts fetching audio that preload="none" holds back.
+    # macOS runners cost nothing on a public repo.
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +40,7 @@ jobs:
         run: npm install --no-save react@18 react-dom@18 @types/react@18 @types/react-dom@18
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install chromium webkit
 
       # Typecheck, lint, unit tests, build (with publint and the types check) and the e2e suite.
       - run: npm run verify
