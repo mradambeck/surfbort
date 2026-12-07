@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (React ${{ matrix.react }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The peer range is ^18.2.0 || ^19.0.0, so both majors are tested. 19 comes from the lockfile;
+        # 18 is swapped in on top, types included.
+        react: [18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Use React 18
+        if: matrix.react == 18
+        run: npm install --no-save react@18 react-dom@18 @types/react@18 @types/react-dom@18
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      # Typecheck, lint, unit tests, build (with publint and the types check) and the e2e suite.
+      - run: npm run verify
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-react-${{ matrix.react }}
+          path: playwright-report/
+          retention-days: 7
