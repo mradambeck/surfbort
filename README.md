@@ -276,20 +276,23 @@ Audio keeps working in layouts without a `<Waveform>`, and the waveform moves to
 
 `usePlaybackTime()` returns the position in whole seconds and re-renders once a second during playback. `usePlaybackTime({ precise: true })` re-renders every frame.
 
+`useLoadProgress()` returns the current track's download progress, 0–100, for a custom progress bar.
+
 `isPlaying` reflects the listener's intent: it turns true as soon as play is pressed, including while the next track loads, and false when they pause.
 
 `status` is `"idle"` while `preload="none"` holds the current track back, then `"loading"` and `"ready"` once it's played.
 
 ## Accessibility
 
-- The player is a region named by its title.
-- The waveform is a slider with spoken values ("1:05 of 3:20"). Arrow keys move by `seekStep`, Page Up/Down by a tenth of the track, and Home/End jump to the ends. End stops playback at the end of the current track rather than moving on to the next one, and pressing play from there starts the track over.
+- The player is a region named by its title. A title that isn't plain text names it through `aria-labelledby` while `<PlaylistTitle>` is rendered, and the `player` label names it otherwise.
+- The waveform is a slider with spoken values ("1:05 of 3:20"). It's `aria-disabled` until the track's length is known. Arrow keys move by `seekStep`, Page Up/Down by a tenth of the track, and Home/End jump to the ends. End stops playback at the end of the current track rather than moving on to the next one, and pressing play from there starts the track over.
 - The track list is an ordered list, and the current track is marked `aria-current`. Each row has one button, stretched over the whole row, so it's a single tab stop and a click anywhere on the row works.
 - Because the button covers the row, the focus ring is drawn on the row (`.surfbort-track`, through `:has(:focus-visible)`) and not on the focused button. A host-site test that checks the focused element's outline should check the row instead. Browsers without `:has()` outline the button.
 - With `maxHeight`, the scrolling track list holds the track buttons, so keyboard users can reach it and focusing a row scrolls it into view. The list scrolls without animation for visitors who prefer reduced motion.
 - Every control is a native button or range input with a label from `labels`.
 - Animated backgrounds swap to `stillSrc` for visitors who prefer reduced motion. With `animate: "playing"`, the animation isn't even fetched for them.
 - The volume slider hides itself where the browser ignores volume changes (iOS Safari), and mute stays.
+- In forced colors mode (Windows High Contrast) the waveform uses system colours, buttons get borders, and the current track has a filled button and an underlined title.
 
 ## Large files
 

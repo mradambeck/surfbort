@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -137,6 +138,7 @@ export function PlaylistProvider({
     };
   }, [engine, handle, state, loop, title, artwork, background]);
 
+  const titleId = useId();
   const internals = useMemo<PlaylistInternals>(
     () => ({
       engine,
@@ -145,8 +147,9 @@ export function PlaylistProvider({
       classNames: classNames ?? {},
       styles: styles ?? {},
       seekStep,
+      titleId,
     }),
-    [engine, labels, icons, classNames, styles, seekStep],
+    [engine, labels, icons, classNames, styles, seekStep, titleId],
   );
 
   return (

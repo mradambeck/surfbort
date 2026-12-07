@@ -1,6 +1,6 @@
 export { Playlist } from "./Playlist";
 export { PlaylistProvider } from "./PlaylistProvider";
-export { usePlaylist, usePlaybackTime, type PlaylistApi } from "./context";
+export { useLoadProgress, usePlaylist, usePlaybackTime, type PlaylistApi } from "./context";
 
 export { Artwork } from "./components/Artwork";
 export { Background } from "./components/Background";

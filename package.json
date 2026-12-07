@@ -13,12 +13,22 @@
   ],
   "license": "MIT",
   "author": "Adam Beck",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mradambeck/surfbort.git"
+  },
+  "homepage": "https://github.com/mradambeck/surfbort#readme",
+  "bugs": "https://github.com/mradambeck/surfbort/issues",
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "bin": {
     "surfbort": "./dist/cli.js"

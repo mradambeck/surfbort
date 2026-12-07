@@ -15,6 +15,9 @@ export function Waveform(props: PartProps) {
   const slot = useSlots()("waveform", "surfbort-waveform", props);
   const attach = useCallback((el: HTMLDivElement | null) => engine.attachContainer(el), [engine]);
   const max = Math.floor(duration);
+  // Nothing to seek in until the track's length is known (for example, before a preload="none"
+  // track is played). The slider stays focusable, as aria-disabled controls should.
+  const canSeek = duration > 0;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const page = Math.max(duration / 10, seekStep);
@@ -56,6 +59,7 @@ export function Waveform(props: PartProps) {
       aria-valuemax={max}
       aria-valuenow={Math.min(time, max)}
       aria-valuetext={labels.timeOf(formatTime(time), formatTime(duration))}
+      aria-disabled={canSeek ? undefined : true}
       data-loading={status === "loading" || undefined}
       onKeyDown={onKeyDown}
     >

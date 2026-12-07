@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { Playlist, PlayPauseButton, TrackList, type PlaylistHandle } from "../src";
+import { Playlist, PlayPauseButton, TrackList, useLoadProgress, Waveform, type PlaylistHandle } from "../src";
 import { FakeWaveSurfer } from "./fakeWaveSurfer";
 import { tracks } from "./fixtures";
 
@@ -73,6 +73,30 @@ describe("rendering", () => {
     for (const row of rows()) expect(row).toHaveClass("surfbort-track", "row");
     expect(screen.getByRole("button", { name: "Play" })).toHaveClass("surfbort-play-button", "big");
     expect(screen.getByRole("heading", { name: "Summer Demos" })).toHaveStyle({ color: "rgb(255, 0, 0)" });
+  });
+
+  it("names the region by a title that isn't plain text", () => {
+    render(
+      <Playlist
+        title={
+          <a href="/albums/summer">
+            Summer <em>Demos</em>
+          </a>
+        }
+        tracks={tracks}
+      />,
+    );
+    const region = screen.getByRole("region", { name: "Summer Demos" });
+    expect(region).toHaveAttribute("aria-labelledby", screen.getByRole("heading").id);
+  });
+
+  it("falls back to the player label when a rich title isn't rendered", () => {
+    render(
+      <Playlist title={<span>Summer Demos</span>} tracks={tracks}>
+        <Waveform />
+      </Playlist>,
+    );
+    expect(screen.getByRole("region", { name: "Audio player" })).toBeInTheDocument();
   });
 
   it("leaves data-theme off for the system theme", () => {
@@ -275,6 +299,16 @@ describe("track flow", () => {
 });
 
 describe("seeking and volume", () => {
+  it("marks the waveform aria-disabled until there's a length to seek in", () => {
+    render(<Playlist title="Summer Demos" tracks={[{ src: "/audio/offshore.mp3", title: "Offshore" }]} />);
+    const slider = screen.getByRole("slider", { name: "Seek" });
+    expect(slider).toHaveAttribute("aria-disabled", "true");
+    // Still reachable from the keyboard, as aria-disabled controls should be.
+    expect(slider).toHaveAttribute("tabindex", "0");
+    act(() => FakeWaveSurfer.latest().finishLoad(120));
+    expect(slider).not.toHaveAttribute("aria-disabled");
+  });
+
   it("exposes the waveform as a slider that seeks from the keyboard", async () => {
     const { user, ws } = renderReady();
     const slider = screen.getByRole("slider", { name: "Seek" });
@@ -952,5 +986,21 @@ describe("integration", () => {
 
     render(<Playlist title="Summer Demos" tracks={tracks} preloadDurations />);
     await waitFor(() => expect(rows()[2]).toHaveTextContent("3:20"));
+  });
+});
+
+describe("hooks", () => {
+  it("useLoadProgress reports the current track's download progress", () => {
+    function Progress() {
+      return <output>{useLoadProgress()}</output>;
+    }
+    render(
+      <Playlist title="Summer Demos" tracks={tracks}>
+        <Progress />
+      </Playlist>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("0");
+    act(() => FakeWaveSurfer.latest().emit("loading", 42));
+    expect(screen.getByRole("status")).toHaveTextContent("42");
   });
 });

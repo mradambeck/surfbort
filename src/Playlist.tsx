@@ -40,15 +40,20 @@ function PlaylistRoot({
   children: ReactNode;
 }) {
   const { title } = usePlaylist();
-  const { labels } = useInternals();
+  const { labels, titleId } = useInternals();
   const slot = useSlots();
+  // A plain-text title names the region directly. Any other title (a link, a node with markup) names
+  // it through the rendered PlaylistTitle; aria-label stays as the fallback for a layout without one.
+  const plainTitle = (typeof title === "string" || typeof title === "number") && title !== "" ? String(title) : null;
+  const richTitle = plainTitle === null && title != null && title !== false;
   return (
     <section
       {...slot("root", "surfbort", { className, style: maxHeight != null ? { maxHeight, ...style } : style })}
       data-theme={theme === "system" ? undefined : theme}
       data-artwork-position={artworkPosition}
       data-max-height={maxHeight != null || undefined}
-      aria-label={typeof title === "string" && title ? title : labels.player}
+      aria-label={plainTitle ?? labels.player}
+      aria-labelledby={richTitle ? titleId : undefined}
     >
       {children}
     </section>

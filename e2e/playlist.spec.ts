@@ -183,3 +183,27 @@ test.describe("with the playground open", () => {
     });
   }
 });
+
+test.describe("in forced colors mode", () => {
+  // Forced colors is a Windows mode (Chromium and Firefox); WebKit can't emulate it.
+  test.skip(({ browserName }) => browserName !== "chromium", "Chromium only");
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+  });
+
+  test("gives the waveform system colours, and marks the current track by more than colour", async ({ page }) => {
+    const player = await ready(page.getByRole("region", { name: "Summer Demos" }));
+    const tokens = await player.locator(".surfbort-waveform").evaluate((el) => {
+      const style = getComputedStyle(el);
+      return ["--surfbort-wave-color", "--surfbort-progress-color"].map((p) => style.getPropertyValue(p).trim());
+    });
+    expect(tokens).toEqual(["GrayText", "Highlight"]);
+
+    const current = player.locator(".surfbort-track[data-active]");
+    await expect(current.locator(".surfbort-track-title")).toHaveCSS("text-decoration-line", "underline");
+    const fill = await current.locator(".surfbort-track-button").evaluate((el) => getComputedStyle(el).backgroundColor);
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(fill).not.toBe(canvas);
+  });
+});
