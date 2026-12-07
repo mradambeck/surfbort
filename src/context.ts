@@ -47,6 +47,8 @@ export interface PlaylistInternals {
   classNames: PlaylistClassNames;
   styles: PlaylistStyles;
   seekStep: number;
+  /** The id `PlaylistTitle` renders, so the player's region can be named by a title that isn't plain text. */
+  titleId: string;
 }
 
 export const PlaylistContext = createContext<PlaylistApi | null>(null);

@@ -70,6 +70,8 @@
   color-scheme: light;
 }
 
+/* The same dark tokens, twice: once for the visitor's dark scheme and once for theme="dark". Keep
+   the two blocks identical (test/styles.test.ts checks). */
 @media (prefers-color-scheme: dark) {
   :where(.surfbort:not([data-theme="light"])) {
     --surfbort-bg: #101618;
@@ -710,5 +712,42 @@
 
   .surfbort-spinner {
     animation-duration: 2.4s;
+  }
+}
+
+/* Windows High Contrast and other forced colors modes drop backgrounds and replace colours, so
+   anything shown only by colour gets a system colour or a shape instead. The waveform is a canvas,
+   which the browser doesn't adjust, so it gets system colours directly. */
+@media (forced-colors: active) {
+  :where(.surfbort),
+  .surfbort-panel[data-has-background] {
+    --surfbort-wave-color: GrayText;
+    --surfbort-progress-color: Highlight;
+    --surfbort-cursor-color: CanvasText;
+    --surfbort-focus-ring: Highlight;
+  }
+
+  .surfbort-play-button,
+  .surfbort-skip-button,
+  .surfbort-mute-button,
+  .surfbort-track-button {
+    border: 1px solid ButtonText;
+  }
+
+  .surfbort-track[data-active] .surfbort-track-button {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .surfbort-track[data-active] .surfbort-track-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .surfbort-waveform::after {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }
