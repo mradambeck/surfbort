@@ -12,7 +12,7 @@ It looks finished with one stylesheet import, but every part of it can be restyl
 npm install surfbort wavesurfer.js
 ```
 
-`react` (18.2 or later) and `wavesurfer.js` (8.x) are peer dependencies.
+`react` (18.2 or later) and `wavesurfer.js` (8.0.3 or a later 8.x) are peer dependencies.
 
 ## Quick start
 
