@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-07)
 
 - `useLoadProgress()` is exported: the current track's download progress, 0–100.
 - The waveform slider is `aria-disabled` until the track's length is known, since there's nothing to seek in yet. It stays focusable.
